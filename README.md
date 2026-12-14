@@ -25,7 +25,7 @@ em vez de confiar na posição.
 Roda o PageSpeed para uma URL (mobile **e** desktop) e devolve o painel. Leva ~10–20 s.
 
 ```json
-{ "url": "www.lucimeirexavieradvocacia.adv.br", "detalhes": true }
+{ "url": "https://exemplo.com/", "detalhes": true }
 ```
 
 O `analysisId` e os run ids ficam guardados em `~/.config/pagespeed/analyses.json`
@@ -69,7 +69,7 @@ Command Code (escopo `user`, vale em qualquer projeto):
 
 ```bash
 cmd mcp add --scope user pagespeed -- \
-  node /Users/matheuspuppe/Desktop/Projetos/ferramentas/pagespeed-mcp/src/index.js
+  node /caminho/para/pagespeed-mcp/src/index.js
 cmd mcp list
 ```
 
@@ -82,7 +82,7 @@ stdio:
     "pagespeed": {
       "type": "stdio",
       "command": "node",
-      "args": ["/Users/matheuspuppe/Desktop/Projetos/ferramentas/pagespeed-mcp/src/index.js"]
+      "args": ["/caminho/para/pagespeed-mcp/src/index.js"]
     }
   }
 }
