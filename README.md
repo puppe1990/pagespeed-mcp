@@ -25,11 +25,13 @@ em vez de confiar na posição.
 Roda o PageSpeed para uma URL (mobile **e** desktop) e devolve o painel. Leva ~10–20 s.
 
 ```json
-{ "url": "www.lucimeirexavieradvocacia.adv.br" }
+{ "url": "www.lucimeirexavieradvocacia.adv.br", "detalhes": true }
 ```
 
 O `analysisId` e os run ids ficam guardados em `~/.config/pagespeed/analyses.json`
-para o `psi_resultado` reaproveitar.
+para o `psi_resultado` reaproveitar. Com `detalhes: true` cada falha binária lista
+até 3 elementos (seletor, trecho do HTML e motivo) — é o que se usa para corrigir
+uma página.
 
 ### `psi_resultado`
 
@@ -37,7 +39,11 @@ Relê uma análise existente pelo id (último segmento do link do PageSpeed). Us
 ids do cache; para análise de fora, passe `runs`:
 
 ```json
-{ "analysis_id": "oxs8icv1g3vjuslorajdv9", "runs": "nmxprzduwu,4lyv9wm6be" }
+{
+  "analysis_id": "oxs8icv1g3vjuslorajdv9",
+  "runs": "nmxprzduwu,4lyv9wm6be",
+  "detalhes": true
+}
 ```
 
 `salvar_json: true` grava o Lighthouse cru por estratégia em

@@ -35,6 +35,8 @@ npm start              # stdio MCP
 - `nqfuif` recebe `[url, 1]` e o header `x-rawurl`; devolve `analysisId` e rows com
   `runId` (um run por form factor, índice 1).
 - `LsX2he` recebe `[analysisId, runIds]`; linha `status 2` + índice 9 com o JSON.
+- `detalhes: true` nas tools usa `failedAudits` (auditorias binary com score 0) e
+  mostra até 3 nós por auditoria: seletor, trecho e motivo.
 - O envelope `batchexecute` tem blocos prefixados por tamanho; parseie pela shape da
   row `wrb.fr`, nunca por posição de linha.
 
