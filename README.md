@@ -7,7 +7,7 @@ MCP stdio do PageSpeed Insights. Fala com a mesma UI web que gera o link
 ## Por que não a API oficial
 
 A API v5 (`pagespeedonline.googleapis.com`) exige chave e cobra quota. O MCP usa os dois
-RPCs públicos do próprio site, os mesmos que a captura do Network Listener registrou:
+RPCs públicos do próprio site:
 
 | RPC      | Papel                                                                          |
 | -------- | ------------------------------------------------------------------------------ |
@@ -96,7 +96,8 @@ Sem variáveis obrigatórias. `PAGESPEED_STATE_DIR` troca a pasta do cache
 - O PageSpeed roda Lighthouse **de verdade** a cada `psi_analise`; use com parcimônia.
 - O deep link sozinho não carrega o resultado: o `LsX2he` exige os run ids, por isso o
   cache local (ou o argumento `runs`).
-- Para guardar o JSON inteiro do PSI na captura do Network Listener, suba o limite de
-  corpo no popup da extensão (agora até **2.500 kB**; o default de 128 kB corta).
+- O JSON cru do Lighthouse tem ~2 MB. Use `salvar_json: true` para guardá-lo em arquivo;
+  se for inspecionar a resposta numa extensão de captura de rede do navegador, aumente o
+  limite de corpo dela (o padrão de 128 kB corta o relatório).
 
 Spec: `docs/superpowers/specs/2026-12-14-pagespeed-mcp-design.md`.
