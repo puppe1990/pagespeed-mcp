@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 
 import { analyzeUrl, bootstrapSession, waitForRuns } from './client.js'
+import { strategySlug } from './compact.js'
 import { formatAnalysis } from './markdown.js'
 import { loadAnalysis, saveAnalysis, saveReport } from './store.js'
 
@@ -87,7 +88,7 @@ function psiResultadoTool(deps = {}) {
       const urls = []
       if (salvar_json) {
         for (const row of results) {
-          const strategy = row.formFactor === 2 ? 'desktop' : 'mobile'
+          const strategy = strategySlug(row.formFactor)
           urls.push(
             await saveReport(
               { analysisId: analysis_id, strategy, lighthouse: row.lighthouse },

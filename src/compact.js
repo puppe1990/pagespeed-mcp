@@ -150,8 +150,14 @@ export function summarizeReport(lighthouse) {
   }
 }
 
+/** UI label for the run's form factor: 1 = Mobile, 2 = Desktop. */
 export function strategyLabel(formFactor) {
   if (formFactor === 1) return 'Mobile'
   if (formFactor === 2) return 'Desktop'
   return `Form factor ${formFactor}`
+}
+
+/** Slug used in deep links and report filenames: 1 = mobile, 2 = desktop. */
+export function strategySlug(formFactor) {
+  return formFactor === 2 ? 'desktop' : 'mobile'
 }

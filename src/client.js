@@ -147,6 +147,7 @@ export async function createAnalysis({
   return { analysisId: analysis[0], url: target, runs }
 }
 
+/** One row per run: status while pending, Lighthouse JSON in row[9] once done. */
 export function parseRows(rows) {
   return rows.map((row) => ({
     formFactor: row[2],

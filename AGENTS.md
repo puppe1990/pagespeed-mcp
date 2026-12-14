@@ -14,6 +14,9 @@ npm run ci             # prettier + lint + test
 npm start              # stdio MCP
 ```
 
+Pre-commit (husky): `npx lint-staged` (eslint --fix + prettier nos `*.js` staged) + `npm test`.
+CI `.github/workflows/ci.yml`: Node 22, `format:check`, `lint`, `test`.
+
 ## Code style
 
 - Functions: 4–20 lines. Files: alvo 200–300, teto 500.

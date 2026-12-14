@@ -1,12 +1,18 @@
-import { CATEGORY_LABELS, failedAudits, strategyLabel, summarizeReport } from './compact.js'
+import {
+  CATEGORY_LABELS,
+  failedAudits,
+  strategyLabel,
+  strategySlug,
+  summarizeReport,
+} from './compact.js'
 import { analysisLink } from './client.js'
 
-const number = new Intl.NumberFormat('pt-BR')
+const ptbrNumber = new Intl.NumberFormat('pt-BR')
 
 function formatBytes(bytes) {
   if (typeof bytes !== 'number') return null
   if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(2).replace('.', ',')} MB`
-  return `${number.format(Math.round(bytes / 1_000))} kB`
+  return `${ptbrNumber.format(Math.round(bytes / 1_000))} kB`
 }
 
 function formatCategories(categories) {
@@ -25,16 +31,12 @@ function formatMetrics(metrics) {
 
 function formatPage(page) {
   const parts = []
-  if (page.requests !== null) parts.push(`${number.format(page.requests)} requests`)
+  if (page.requests !== null) parts.push(`${ptbrNumber.format(page.requests)} requests`)
   const bytes = formatBytes(page.bytes)
   if (bytes) parts.push(bytes)
   if (page.serverResponseTime !== null) parts.push(`servidor ${page.serverResponseTime} ms`)
-  if (page.elements !== null) parts.push(`${number.format(page.elements)} elementos`)
+  if (page.elements !== null) parts.push(`${ptbrNumber.format(page.elements)} elementos`)
   return parts.join(' · ')
-}
-
-function strategyId(formFactor) {
-  return formFactor === 2 ? 'desktop' : 'mobile'
 }
 
 function formatInsightLabel(insight) {
@@ -105,7 +107,7 @@ function formatStrategy(row, analysisId, detalhes) {
   const link = analysisLink({
     analysisId,
     url: summary.finalUrl ?? '',
-    strategy: strategyId(row.formFactor),
+    strategy: strategySlug(row.formFactor),
   })
   lines.push(`- ${link}`)
   return lines.join('\n')
