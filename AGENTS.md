@@ -37,6 +37,9 @@ npm start              # stdio MCP
 - `LsX2he` recebe `[analysisId, runIds]`; linha `status 2` + índice 9 com o JSON.
 - `detalhes: true` nas tools usa `failedAudits` (auditorias binary com score 0) e
   mostra até 3 nós por auditoria: seletor, trecho e motivo.
+- `insightsOf` lista auditorias `*-insight` ou `details.type=opportunity` com score < 1
+  (render-blocking, network tree, legacy JS, unused…); itens usam `totalBytes`/
+  `wastedMs` e `value.longestChain.duration`.
 - O envelope `batchexecute` tem blocos prefixados por tamanho; parseie pela shape da
   row `wrb.fr`, nunca por posição de linha.
 

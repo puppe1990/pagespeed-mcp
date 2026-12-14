@@ -29,9 +29,11 @@ Roda o PageSpeed para uma URL (mobile **e** desktop) e devolve o painel. Leva ~1
 ```
 
 O `analysisId` e os run ids ficam guardados em `~/.config/pagespeed/analyses.json`
-para o `psi_resultado` reaproveitar. Com `detalhes: true` cada falha binária lista
-até 3 elementos (seletor, trecho do HTML e motivo) — é o que se usa para corrigir
-uma página.
+para o `psi_resultado` reaproveitar. O painel sempre traz a linha **insights**
+(render-blocking, network tree, legacy JS, unused CSS/JS…) com o valor estimado; o
+`network-dependency-tree-insight` mostra a corrente mais longa. Com `detalhes: true`
+cada falha binária lista até 3 elementos (seletor, trecho e motivo) e cada insight
+lista URLs/tamanhos — é o que se usa para corrigir uma página.
 
 ### `psi_resultado`
 

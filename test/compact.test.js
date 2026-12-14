@@ -23,6 +23,19 @@ test('summarizeReport rounds categories and keeps the lab vitals', () => {
   assert.equal(summary.page.serverResponseTime, 116)
   assert.equal(summary.page.elements, 619)
   assert.deepEqual(summary.failures, ['Buttons do not have an accessible name'])
+  assert.deepEqual(
+    summary.insights.map((insight) => insight.id),
+    ['network-dependency-tree-insight', 'render-blocking-insight'],
+  )
+  assert.equal(summary.insights[1].value, 'Est savings of 120 ms')
+  assert.deepEqual(summary.insights[1].items, [
+    {
+      url: '/_next/static/chunks/a.css',
+      transferSize: 2400,
+      duration: 150,
+      wastedBytes: null,
+    },
+  ])
 })
 
 test('summarizeReport tolerates a report without categories or audits', () => {
@@ -32,6 +45,7 @@ test('summarizeReport tolerates a report without categories or audits', () => {
   assert.equal(summary.metrics.lcp, null)
   assert.equal(summary.page.requests, null)
   assert.deepEqual(summary.failures, [])
+  assert.deepEqual(summary.insights, [])
 })
 
 test('failedAudits returns the selector and snippet that a fix needs', () => {
@@ -67,6 +81,10 @@ test('formatAnalysis renders one block per strategy with the deep link', () => {
   assert.match(markdown, /performance 95 · acessibilidade 95/)
   assert.match(markdown, /LCP 1,1 s · TBT 40 ms · CLS 0/)
   assert.match(markdown, /18 requests · 1,08 MB/)
+  assert.match(
+    markdown,
+    /\*\*insights\*\*: network-dependency-tree-insight · render-blocking-insight \(Est savings of 120 ms\)/,
+  )
   assert.match(markdown, /\*\*falhas\*\*: Buttons do not have an accessible name/)
   assert.match(
     markdown,
@@ -82,9 +100,12 @@ test('formatAnalysis lists failing selectors only when detalhes is true', () => 
   }
 
   assert.doesNotMatch(formatAnalysis(input), /button\.absolute/)
+  assert.doesNotMatch(formatAnalysis(input), /a\.css/)
 
   const detailed = formatAnalysis({ ...input, detalhes: true })
   assert.match(detailed, /\*\*detalhes\*\*/)
   assert.match(detailed, /button-name/)
   assert.match(detailed, /div\.relative > button\.absolute/)
+  assert.match(detailed, /_next\/static\/chunks\/a\.css/)
+  assert.match(detailed, /corrente mais longa: 713 ms/)
 })

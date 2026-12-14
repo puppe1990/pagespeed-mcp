@@ -37,6 +37,33 @@ function strategyId(formFactor) {
   return formFactor === 2 ? 'desktop' : 'mobile'
 }
 
+function formatInsightLabel(insight) {
+  return insight.value ? `${insight.id} (${insight.value})` : insight.id
+}
+
+function formatInsightItem(item) {
+  if (item.url) {
+    const size = formatBytes(item.transferSize)
+    const duration = item.duration !== null ? `${item.duration} ms` : null
+    return `    - \`${item.url}\`${size ? ` · ${size}` : ''}${duration ? ` · ${duration}` : ''}`
+  }
+  return `    - ${item.summary}`
+}
+
+function formatInsights(summary, detalhes) {
+  if (summary.insights.length === 0) return []
+
+  const lines = [`- **insights**: ${summary.insights.map(formatInsightLabel).join(' · ')}`]
+  if (!detalhes) return lines
+
+  for (const insight of summary.insights) {
+    if (insight.items.length === 0) continue
+    lines.push(`  - ${insight.id}`)
+    for (const item of insight.items) lines.push(formatInsightItem(item))
+  }
+  return lines
+}
+
 function formatNode(node) {
   const parts = []
   if (node.selector) parts.push(`\`${node.selector}\``)
@@ -69,6 +96,8 @@ function formatStrategy(row, analysisId, detalhes) {
 
   const page = formatPage(summary.page)
   if (page) lines.push(`- **página**: ${page}`)
+
+  lines.push(...formatInsights(summary, detalhes))
 
   if (summary.failures.length > 0) lines.push(`- **falhas**: ${summary.failures.join(' · ')}`)
   if (detalhes) lines.push(...formatDetails(row))

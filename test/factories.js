@@ -37,6 +37,32 @@ export function fakeLighthouse({ formFactor = 'mobile', performance = 0.95 } = {
       },
       'document-latency-insight': { details: { debugData: { serverResponseTime: 116 } } },
       'dom-size-insight': { details: { debugData: { totalElements: 619 } } },
+      'render-blocking-insight': {
+        id: 'render-blocking-insight',
+        score: 0.5,
+        scoreDisplayMode: 'numeric',
+        title: 'Render-blocking requests',
+        displayValue: 'Est savings of 120 ms',
+        details: {
+          type: 'opportunity',
+          items: [{ url: '/_next/static/chunks/a.css', totalBytes: 2400, wastedMs: 150 }],
+        },
+      },
+      'network-dependency-tree-insight': {
+        id: 'network-dependency-tree-insight',
+        score: 0,
+        scoreDisplayMode: 'numeric',
+        title: 'Network dependency tree',
+        details: {
+          type: 'table',
+          items: [
+            {
+              type: 'list-section',
+              value: { type: 'network-tree', longestChain: { duration: 713 } },
+            },
+          ],
+        },
+      },
       'button-name': {
         score: 0,
         scoreDisplayMode: 'binary',
