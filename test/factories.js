@@ -41,6 +41,18 @@ export function fakeLighthouse({ formFactor = 'mobile', performance = 0.95 } = {
         score: 0,
         scoreDisplayMode: 'binary',
         title: 'Buttons do not have an accessible name',
+        details: {
+          items: [
+            {
+              explanation: 'Fix any of the following: Element does not have inner text',
+              node: {
+                selector: 'div.relative > button.absolute',
+                nodeLabel: 'div.relative > button.absolute',
+                snippet: '<button class="absolute inset-0" type="button"></button>',
+              },
+            },
+          ],
+        },
       },
     },
   }

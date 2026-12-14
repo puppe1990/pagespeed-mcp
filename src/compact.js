@@ -47,6 +47,35 @@ function failuresOf(lighthouse) {
     .slice(0, 6)
 }
 
+function nodeDetails(item) {
+  const node = item?.node ?? {}
+  const reason = String(item?.explanation ?? node.explanation ?? '').split('\n')[0]
+  return {
+    selector: node.selector ?? null,
+    label: node.nodeLabel ?? null,
+    snippet: node.snippet ?? null,
+    reason: reason.length > 0 ? reason : null,
+  }
+}
+
+/**
+ * Failing elements of the binary audits (button-name, color-contrast, target-size...):
+ * the selector and snippet are what a fix needs, and the raw report buried them.
+ */
+export function failedAudits(lighthouse, { maxAudits = 6, maxNodes = 3 } = {}) {
+  return Object.entries(lighthouse?.audits ?? {})
+    .filter(([, audit]) => audit?.score === 0 && audit?.scoreDisplayMode === 'binary')
+    .slice(0, maxAudits)
+    .map(([id, audit]) => ({
+      id,
+      title: audit.title,
+      nodes: (audit.details?.items ?? [])
+        .slice(0, maxNodes)
+        .map(nodeDetails)
+        .filter((node) => node.selector || node.label),
+    }))
+}
+
 /**
  * Turns the Lighthouse JSON into the handful of numbers the painel shows: notas por
  * categoria, Core Web Vitals de laboratório, tamanho da página e falhas binárias.

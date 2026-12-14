@@ -27,8 +27,12 @@ function psiAnaliseTool(deps = {}) {
       'roda o PageSpeed Insights para uma URL (mobile + desktop) e devolve notas, Core Web Vitals, tamanho da página e falhas. Aceita host sem esquema. Leva ~10–20 s.',
     schema: {
       url: z.string().describe('página a analisar (ex.: https://exemplo.com/ ou exemplo.com)'),
+      detalhes: z
+        .boolean()
+        .optional()
+        .describe('lista os elementos que falharam (seletor + trecho) em cada auditoria'),
     },
-    run: async ({ url } = {}) => {
+    run: async ({ url, detalhes } = {}) => {
       const analyzed = await (deps.analyzeImpl ?? analyzeUrl)({ url, ...deps.io })
       await saveAnalysis(
         {
@@ -39,7 +43,7 @@ function psiAnaliseTool(deps = {}) {
         },
         deps.store,
       )
-      return formatAnalysis(analyzed)
+      return formatAnalysis({ ...analyzed, detalhes })
     },
   }
 }
@@ -56,8 +60,12 @@ function psiResultadoTool(deps = {}) {
         .optional()
         .describe('run ids separados por vírgula quando não há cache local'),
       salvar_json: z.boolean().optional().describe('grava o JSON cru do Lighthouse em arquivo'),
+      detalhes: z
+        .boolean()
+        .optional()
+        .describe('lista os elementos que falharam (seletor + trecho) em cada auditoria'),
     },
-    run: async ({ analysis_id, runs, salvar_json } = {}) => {
+    run: async ({ analysis_id, runs, salvar_json, detalhes } = {}) => {
       if (!analysis_id) throw new Error('analysis_id é obrigatório (ex.: oxs8icv1g3vjuslorajdv9)')
 
       const stored = await loadAnalysis(analysis_id, deps.store)
@@ -93,6 +101,7 @@ function psiResultadoTool(deps = {}) {
         url: stored?.url ?? results[0]?.lighthouse?.finalUrl ?? '',
         analysisId: analysis_id,
         results,
+        detalhes,
       })
       return urls.length > 0 ? `${markdown}\n- **json**: ${urls.join(' · ')}` : markdown
     },

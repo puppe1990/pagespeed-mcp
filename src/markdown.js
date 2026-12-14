@@ -1,4 +1,4 @@
-import { CATEGORY_LABELS, strategyLabel, summarizeReport } from './compact.js'
+import { CATEGORY_LABELS, failedAudits, strategyLabel, summarizeReport } from './compact.js'
 import { analysisLink } from './client.js'
 
 const number = new Intl.NumberFormat('pt-BR')
@@ -37,7 +37,27 @@ function strategyId(formFactor) {
   return formFactor === 2 ? 'desktop' : 'mobile'
 }
 
-function formatStrategy(row, analysisId) {
+function formatNode(node) {
+  const parts = []
+  if (node.selector) parts.push(`\`${node.selector}\``)
+  if (node.snippet) parts.push(`\`${node.snippet.slice(0, 110).replaceAll('`', "'")}…\``)
+  if (node.reason) parts.push(node.reason)
+  return `    - ${parts.join(' · ')}`
+}
+
+function formatDetails(row) {
+  const audits = failedAudits(row.lighthouse)
+  if (audits.length === 0) return []
+
+  const lines = ['- **detalhes**:']
+  for (const audit of audits) {
+    lines.push(`  - ${audit.id}`)
+    for (const node of audit.nodes) lines.push(formatNode(node))
+  }
+  return lines
+}
+
+function formatStrategy(row, analysisId, detalhes) {
   const summary = summarizeReport(row.lighthouse)
   const lines = [`## ${strategyLabel(row.formFactor)}`, '']
 
@@ -51,6 +71,7 @@ function formatStrategy(row, analysisId) {
   if (page) lines.push(`- **página**: ${page}`)
 
   if (summary.failures.length > 0) lines.push(`- **falhas**: ${summary.failures.join(' · ')}`)
+  if (detalhes) lines.push(...formatDetails(row))
 
   const link = analysisLink({
     analysisId,
@@ -62,12 +83,18 @@ function formatStrategy(row, analysisId) {
 }
 
 /** Markdown do painel: um bloco por estratégia, com o link do relatório original. */
-export function formatAnalysis({ url, analysisId, results, generatedAt = new Date() }) {
+export function formatAnalysis({
+  url,
+  analysisId,
+  results,
+  generatedAt = new Date(),
+  detalhes = false,
+}) {
   const header = [
     `# PageSpeed — ${url}`,
     '',
     `Análise \`${analysisId}\` · ${generatedAt.toISOString()}`,
   ]
-  const sections = results.map((row) => formatStrategy(row, analysisId))
+  const sections = results.map((row) => formatStrategy(row, analysisId, detalhes))
   return [...header, '', sections.join('\n\n'), ''].join('\n')
 }

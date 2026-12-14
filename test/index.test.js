@@ -49,6 +49,16 @@ test('psi_analise formats the panel and caches the run ids', async () => {
   )
 })
 
+test('psi_analise passes detalhes through to the markdown', async () => {
+  const dir = await tempDir()
+  const [analise] = buildTools({ analyzeImpl: async () => fakeAnalyzed(), store: { dir } })
+
+  const markdown = await analise.run({ url: 'exemplo.com', detalhes: true })
+
+  assert.match(markdown, /\*\*detalhes\*\*/)
+  assert.match(markdown, /div\.relative > button\.absolute/)
+})
+
 test('psi_resultado without cached runs tells how to pass them', async () => {
   const dir = await tempDir()
   const tools = buildTools({ store: { dir } })

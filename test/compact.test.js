@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { summarizeReport } from '../src/compact.js'
+import { summarizeReport, failedAudits } from '../src/compact.js'
 import { formatAnalysis } from '../src/markdown.js'
 import { fakeLighthouse } from './factories.js'
 
@@ -34,6 +34,21 @@ test('summarizeReport tolerates a report without categories or audits', () => {
   assert.deepEqual(summary.failures, [])
 })
 
+test('failedAudits returns the selector and snippet that a fix needs', () => {
+  const audits = failedAudits(fakeLighthouse())
+
+  assert.equal(audits.length, 1)
+  assert.equal(audits[0].id, 'button-name')
+  assert.deepEqual(audits[0].nodes, [
+    {
+      selector: 'div.relative > button.absolute',
+      label: 'div.relative > button.absolute',
+      snippet: '<button class="absolute inset-0" type="button"></button>',
+      reason: 'Fix any of the following: Element does not have inner text',
+    },
+  ])
+})
+
 test('formatAnalysis renders one block per strategy with the deep link', () => {
   const markdown = formatAnalysis({
     url: 'https://exemplo.com/',
@@ -57,4 +72,19 @@ test('formatAnalysis renders one block per strategy with the deep link', () => {
     markdown,
     /https:\/\/pagespeed\.web\.dev\/analysis\/https-exemplo-com\/an1\?form_factor=mobile/,
   )
+})
+
+test('formatAnalysis lists failing selectors only when detalhes is true', () => {
+  const input = {
+    url: 'https://exemplo.com/',
+    analysisId: 'an1',
+    results: [{ formFactor: 1, lighthouse: fakeLighthouse() }],
+  }
+
+  assert.doesNotMatch(formatAnalysis(input), /button\.absolute/)
+
+  const detailed = formatAnalysis({ ...input, detalhes: true })
+  assert.match(detailed, /\*\*detalhes\*\*/)
+  assert.match(detailed, /button-name/)
+  assert.match(detailed, /div\.relative > button\.absolute/)
 })
